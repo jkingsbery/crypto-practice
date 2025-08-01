@@ -25,6 +25,37 @@ public abstract class PrimeNumberGenerator {
         throw new RuntimeException("Exceeded attempt count");
     }
 
+    public Modulus getRandomModulus(int bits) {
+        long p = getRandomPrime(bits);
+        long q = getRandomPrime(bits);
+        return new Modulus(p*q, p, q);
+    }
+
+    public KeySet getRandomRsaKeySet(int bits) {
+        Modulus modulus = getRandomModulus(bits);
+        long phi_N = (modulus.p() - 1) * (modulus.q() - 1);
+        long e = 65537; // Common choice for e... See Katz and Lindell, Section page 333
+        long d = getInverse(phi_N, e);
+        return new KeySet(modulus.length(), e, d);
+    }
+
+    protected static long getInverse(long phi_N, long e) {
+        long t = 0, newT = 1;
+        long r = phi_N, newR = e;
+        while (newR != 0) {
+            long quotient = r / newR;
+            long tempT = t - quotient * newT;
+            t = newT;
+            newT = tempT;
+            long tempR = r - quotient * newR;
+            r = newR;
+            newR = tempR;
+        }
+        if (r > 1) return 0; // No inverse exists
+        if (t < 0) t += phi_N;
+        return t;
+    }
+
     public static class Algo935PrimeGenerator extends PrimeNumberGenerator {
 
         SecureRandom rand = new SecureRandom();

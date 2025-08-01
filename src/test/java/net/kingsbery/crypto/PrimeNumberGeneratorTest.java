@@ -1,12 +1,50 @@
 package net.kingsbery.crypto;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
 
 public class PrimeNumberGeneratorTest {
+
+    @Test
+    void testGenerateRsaKeySet() {
+        assertTimeoutPreemptively(java.time.Duration.ofSeconds(5), () -> {
+            PrimeNumberGenerator gen = new PrimeNumberGenerator.Algo935PrimeGenerator();
+            KeySet keySet = gen.getRandomRsaKeySet(32);
+            System.out.println(keySet);
+            assertTrue(keySet.length() > 0);
+            assertTrue(keySet.e() > 0);
+            assertTrue(keySet.d() > 0);
+        });
+    }
+
+    @Test
+    void testGetInverse_SmallValues() {
+        long phi_N = 40;
+        long e = 3;
+        long d = PrimeNumberGenerator.getInverse(phi_N, e);
+        assertEquals(27, d); // 3*27 = 81, 81 mod 40 = 1
+    }
+
+    @Test
+    void testGetInverse_CommonRSA() {
+        long p = 61, q = 53;
+        long phi_N = (p - 1) * (q - 1); // 60*52 = 3120
+        long e = 17;
+        long d = PrimeNumberGenerator.getInverse(phi_N, e);
+        assertEquals(2753, d); // 17*2753 = 46801, 46801 mod 3120 = 1
+    }
+
+    @Test
+    void testGetInverse_NoInverse() {
+        long phi_N = 10;
+        long e = 2; // gcd(2,10) != 1, so no inverse
+        long d = PrimeNumberGenerator.getInverse(phi_N, e);
+        assertEquals(0, d); // Should return 0 if no inverse found
+    }
     
     @Test
     public void testGetRandomPrime(){
