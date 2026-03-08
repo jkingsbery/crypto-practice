@@ -36,8 +36,11 @@ public class DifferenceUniversalMACTest {
     @Test
     void tag_differentKeysProduceDifferentTags() {
         BigInteger key2 = new BigInteger("cafebabecafebabecafebabecafebabe", 16);
-        BigInteger t1 = mac.tag(KEY, SHORT_MSG);
-        BigInteger t2 = mac.tag(key2, SHORT_MSG);
+        // Must use a multi-block message: for a single-block message the tag equals
+        // the sole coefficient regardless of key (degree-0 polynomial), so the key
+        // only affects the output when the polynomial has degree >= 1.
+        BigInteger t1 = mac.tag(KEY, LONG_MSG);
+        BigInteger t2 = mac.tag(key2, LONG_MSG);
         assertFalse(t1.equals(t2), "Different keys should almost certainly produce different tags");
     }
 
@@ -121,9 +124,10 @@ public class DifferenceUniversalMACTest {
 
     @Test
     void verify_returnsFalseForWrongKey() {
-        BigInteger t = mac.tag(KEY, SHORT_MSG);
+        // Must use a multi-block message — same reason as tag_differentKeysProduceDifferentTags.
+        BigInteger t = mac.tag(KEY, LONG_MSG);
         BigInteger wrongKey = KEY.xor(BigInteger.ONE);
-        assertFalse(mac.verify(wrongKey, SHORT_MSG, t));
+        assertFalse(mac.verify(wrongKey, LONG_MSG, t));
     }
 
     // --- generateKey() tests -----------------------------------------------

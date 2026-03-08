@@ -11,7 +11,7 @@ import java.util.Arrays;
  * as the highest-degree term. The tag is obtained by evaluating that polynomial
  * at the point represented by the key, using Horner's method.
  *
- * Type parameter E is the field-element type (e.g. BigInteger for GF(2^128)).
+ * Type parameter E is the field-element type (for example, BigInteger for GF(2^128)).
  *
  * Key generation and tagging are provided here; verification is inherited from
  * AbstractMessageAuthenticationCodeProtocol (recompute and compare).

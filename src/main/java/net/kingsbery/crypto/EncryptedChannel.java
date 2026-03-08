@@ -3,11 +3,11 @@ package net.kingsbery.crypto;
 public class EncryptedChannel<P, C> implements PublicKeyAuthenticatedEncryption<P, C> {
 
     private final PublicKeyAuthenticatedEncryption<P, C> publicKeyScheme;
-    private final SymmetricAuthenticatedEncryption<?, P, C> symmetricScheme;
+    private final SymmetricAuthenticatedEncryption<?, ?, P, ?, ?> symmetricScheme;
 
     public EncryptedChannel(
             PublicKeyAuthenticatedEncryption<P, C> publicKeyScheme,
-            SymmetricAuthenticatedEncryption<?, P, C> symmetricScheme) {
+            SymmetricAuthenticatedEncryption<?, ?, P, ?, ?> symmetricScheme) {
         this.publicKeyScheme = publicKeyScheme;
         this.symmetricScheme = symmetricScheme;
     }
